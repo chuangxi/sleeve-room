@@ -1,6 +1,6 @@
 # Reproduce the demo media
 
-All committed screenshots and GIFs are captures of the real application on localhost. They use the included example collection, not a production account or database.
+Desktop screenshots and GIFs are captured from the real application on localhost using the included example collection. The two mobile screenshots are supplied from a real iPhone and show a separate collection.
 
 ## Prepare a disposable Typecho installation
 
@@ -50,7 +50,8 @@ The script checks artist sorting/filtering, local portrait loading, mobile overf
 
 Output:
 
-- `docs/media/gallery-desktop.png`, `gallery-mobile.png`, `artists.png`, `editor.png`
+- `docs/media/gallery-desktop.png`, `artists.png`, `editor.png`
+- `docs/recordings/gallery-mobile-check.png` — ignored browser check of the phone layout; does not replace the real iPhone images
 - `docs/recordings/gallery-scroll.webm`, `editor-reorder.webm` — ignored raw recordings
 
 ## Convert recordings to GIF
@@ -59,7 +60,7 @@ Install FFmpeg, then run:
 
 ```sh
 ffmpeg -y -ss 0.6 -i docs/recordings/gallery-scroll.webm \
-  -vf 'fps=10,scale=900:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle' \
+  -vf 'fps=8,scale=800:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle' \
   -loop 0 docs/media/gallery-scroll.gif
 
 ffmpeg -y -ss 0.6 -i docs/recordings/editor-reorder.webm \
@@ -68,3 +69,7 @@ ffmpeg -y -ss 0.6 -i docs/recordings/editor-reorder.webm \
 ```
 
 Review the output before committing. Only `docs/media/` is intended for publication; local recordings and fixture credentials stay outside the repository.
+
+## Real iPhone screenshots
+
+`docs/media/gallery-mobile.webp` and `artists-mobile.webp` are real iPhone screenshots displayed side by side in the README. They are lossless WebP conversions of the supplied PNGs: original dimensions, decoded pixel values and ICC color profiles are preserved. The capture script does not overwrite them.

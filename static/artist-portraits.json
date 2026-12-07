@@ -142,29 +142,5 @@
     "source": "https://music.163.com/api/artist/41947",
     "remoteAvatar": "https://p1.music.126.net/gnVYptuGwcd9pPaPyXvyaA==/109951165885175155.jpg",
     "downloadUrl": "https://p1.music.126.net/gnVYptuGwcd9pPaPyXvyaA==/109951165885175155.jpg?param=600y600"
-  },
-  "159504": {
-    "name": "She Her Her Hers",
-    "avatar": "covers/artist-159504.webp",
-    "url": "https://music.163.com/#/artist?id=159504",
-    "source": "https://music.163.com/api/artist/159504",
-    "remoteAvatar": "https://p2.music.126.net/3Ko5_jhzDsUpFhLUWz1K2Q==/109951172528199821.jpg",
-    "downloadUrl": "https://p2.music.126.net/3Ko5_jhzDsUpFhLUWz1K2Q==/109951172528199821.jpg?param=600y600"
-  },
-  "11074": {
-    "name": "落日飞车",
-    "avatar": "covers/artist-11074.webp",
-    "url": "https://music.163.com/#/artist?id=11074",
-    "source": "https://music.163.com/api/artist/11074",
-    "remoteAvatar": "https://p2.music.126.net/9Cfn8l_nwgEJcJO06jzW0Q==/109951171831679493.jpg",
-    "downloadUrl": "https://p2.music.126.net/9Cfn8l_nwgEJcJO06jzW0Q==/109951171831679493.jpg?param=600y600"
-  },
-  "12463331": {
-    "name": "deca joins",
-    "avatar": "covers/artist-12463331.webp",
-    "url": "https://music.163.com/#/artist?id=12463331",
-    "source": "https://music.163.com/api/artist/12463331",
-    "remoteAvatar": "https://p2.music.126.net/okIurl1SVqxM_yxX7kHlsw==/109951171437932858.jpg",
-    "downloadUrl": "https://p2.music.126.net/okIurl1SVqxM_yxX7kHlsw==/109951171437932858.jpg?param=600y600"
   }
 }

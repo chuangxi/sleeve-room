@@ -12,6 +12,7 @@ await php.mount('/var/www',createNodeFsMountHandler(root));
 if(process.env.NETEASE_LIVE==='1'||fs.existsSync(root+'/qa-ca.pem'))await setPhpIniEntries(php,{'curl.cainfo':'/var/www/qa-ca.pem'});
 const handler=new PHPRequestHandler({php,documentRoot:'/var/www',absoluteUrl:'http://127.0.0.1:8781',cookieStore:false});
 const endpoint='/index.php/action/sleeve-room';
+const seedCount=JSON.parse(fs.readFileSync(new URL('../scrobble_shelf.json',import.meta.url),'utf8')).length;
 const jars={};
 async function request(url, options={}, client='guest'){
  const jar=jars[client]??={};
@@ -25,7 +26,7 @@ async function request(url, options={}, client='guest'){
 }
 function json(response,code=200){assert.equal(response.httpStatusCode,code,response.text.slice(0,800));try{return JSON.parse(response.text);}catch{throw new Error(response.text.slice(0,1500));}}
 if(process.env.PREVIEW_ONLY!=='1'){
-let publicData=json(await request(`${endpoint}?op=list`));assert.equal(publicData.albums.length,37);assert.ok(!('backups'in publicData));
+let publicData=json(await request(`${endpoint}?op=list`));assert.equal(publicData.albums.length,seedCount);assert.ok(!('backups'in publicData));
 for(const [op,method]of[['manage','GET'],['export','GET'],['upload','POST'],['save','POST'],['fetch-portrait','POST'],['reorder','POST']])json(await request(`${endpoint}?op=${op}`,{method}),401);
 async function login(client){
  const page=await request('/admin/login.php',{},client);assert.equal(page.httpStatusCode,200,page.text.slice(0,500));
@@ -36,7 +37,7 @@ async function login(client){
 await login('administrator');
 const panel=await request('/admin/extending.php?panel=SleeveRoom%2Fpanel.php',{},'administrator');assert.equal(panel.httpStatusCode,200,JSON.stringify({location:panel.headers.location,body:panel.text.slice(0,800)}));
 const config=JSON.parse(panel.text.match(/window.MUSIC_SHELF = (.*?);<\/script>/)[1]);assert.ok(config.token);assert.ok(!panel.text.includes('{{'));
-const privateData=json(await request(`${endpoint}?op=manage`,{},'administrator'));assert.equal(privateData.albums.length,37);
+const privateData=json(await request(`${endpoint}?op=manage`,{},'administrator'));assert.equal(privateData.albums.length,seedCount);
 for(const album of privateData.albums)assert.ok(album.artistImage.startsWith('http://127.0.0.1:8781/music-assets/covers/artist-'));
 json(await request(`${endpoint}?op=fetch-portrait`,{method:'POST',headers:{'X-Music-Shelf-Token':config.token,'Content-Type':'application/json'},body:JSON.stringify({artistUrl:'https://127.0.0.1/artist?id=1'})},'administrator'),400);
 if(process.env.NETEASE_LIVE==='1'){
@@ -57,7 +58,7 @@ const onDisk=fs.readFileSync(root+decodeURIComponent(new URL(uploaded.url).pathn
 json(await request(`${endpoint}?op=upload`,{method:'POST',headers:{'X-Music-Shelf-Token':config.token},body:{image:new File(['<?php echo 123;'],'fake.png',{type:'image/png'})}},'administrator'),400);
 const album={...privateData.albums[0],album:'HTTP saved album',coverArt:uploaded.url};delete album.id;
 const save=json(await request(`${endpoint}?op=save`,{method:'POST',headers:{'Content-Type':'application/json','X-Music-Shelf-Token':config.token},body:JSON.stringify({album,position:1,revision:privateData.revision})},'administrator'));
-assert.equal(save.albums.length,38);
+assert.equal(save.albums.length,seedCount+1);
 const refreshed=json(await request(`${endpoint}?op=list`));assert.equal(refreshed.albums[0].album,'HTTP saved album');
 json(await request(`${endpoint}?op=delete`,{method:'POST',headers:{'Content-Type':'application/json','X-Music-Shelf-Token':config.token},body:JSON.stringify({id:save.savedId,revision:privateData.revision})},'administrator'),409);
 const ids=refreshed.albums.map(album=>album.id).reverse();
@@ -66,7 +67,7 @@ const reorder=json(await request(`${endpoint}?op=reorder`,{method:'POST',headers
 assert.deepEqual(reorder.albums.map(album=>album.id),ids);
 assert.deepEqual(json(await request(`${endpoint}?op=list`)).albums.map(album=>album.id),ids);
 json(await request(`${endpoint}?op=reorder`,{method:'POST',headers:{'Content-Type':'application/json','X-Music-Shelf-Token':config.token},body:JSON.stringify({ids,revision:refreshed.revision})},'administrator'),409);
-const exported=await request(`${endpoint}?op=export`,{},'administrator');assert.ok(exported.headers['content-disposition']);assert.equal(json(exported).albums.length,38);
+const exported=await request(`${endpoint}?op=export`,{},'administrator');assert.ok(exported.headers['content-disposition']);assert.equal(json(exported).albums.length,seedCount+1);
 await login('subscriber');json(await request(`${endpoint}?op=manage`,{},'subscriber'),401);json(await request(`${endpoint}?op=upload`,{method:'POST'},'subscriber'),401);
 console.log('PASS: real Typecho login, subscriber denial, CSRF, multipart upload, content validation, saved image bytes, CRUD, stale-write rejection, public refresh, export, admin HTML.');
 }

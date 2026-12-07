@@ -38,10 +38,10 @@ Do not extract the complete archive inside `usr/plugins/`. The `SleeveRoom` fold
 1. Log in to Typecho as an administrator.
 2. Enable **SleeveRoom** in **Console → Plugins**.
 3. Open **Manage → Sleeve Room**.
-4. Either click **Import demo collection** once, or start adding your own albums. The demo contains 37 real albums by 21 artists.
+4. Either click **Import demo collection** once, or start adding your own albums. The demo contains 24 real albums by 18 artists.
 5. Visit `https://example.com/music.html`.
 
-The plugin uses Typecho login and administrator permissions. There is no separate password or login page. The public page has no management link. After saving in the editor, refresh the gallery to load the current server data.
+The plugin uses Typecho login and administrator permissions. The public page has no management link. After saving in the editor, refresh the gallery to load the current server data.
 
 ## Artwork and permissions
 

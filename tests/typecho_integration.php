@@ -76,8 +76,10 @@ rejects(function () { Action::authorize('save', 'POST', true, 'invalid', 'valid'
 Action::authorize('save', 'POST', true, 'valid', 'valid'); check(true, 'Admin token accepted');
 
 $seed = Action::change('seed', ['revision' => Store::read()['revision']]);
-check(count($seed['albums']) === 37, 'Seed imported 37 albums');
-check(count(array_unique(array_column($seed['albums'], 'artist'))) === 21, '21 artists imported');
+$expected = json_decode(file_get_contents(__DIR__ . '/../scrobble_shelf.json'), true);
+$seedCount = count($expected);
+check(count($seed['albums']) === $seedCount, 'Seed imported the example collection');
+check(count(array_unique(array_column($seed['albums'], 'artist'))) === count(array_unique(array_column($expected, 'artist'))), 'Example artists imported');
 foreach ($seed['albums'] as $album) {
     $file = $root . rawurldecode(parse_url($album['coverArt'], PHP_URL_PATH));
     check(is_file($file) && @getimagesize($file), 'Seed image copied to server');
@@ -128,22 +130,22 @@ $saved = Action::change('save', ['id' => $original['id'], 'album' => $changed, '
 check($saved['albums'][1]['album'] === $changed['album'], 'Update and reorder preserved text');
 rejects(function () use ($seed, $original) { Action::change('delete', ['id' => $original['id'], 'revision' => $seed['revision']]); }, 409);
 $added = Action::change('save', ['album' => $changed, 'position' => 1, 'revision' => $saved['revision']]);
-check(count($added['albums']) === 38 && $added['savedId'] !== $original['id'], 'New album gets distinct ID');
+check(count($added['albums']) === $seedCount + 1 && $added['savedId'] !== $original['id'], 'New album gets distinct ID');
 $deleted = Action::change('delete', ['id' => $added['savedId'], 'revision' => $added['revision']]);
-check(count($deleted['albums']) === 37, 'Delete works');
+check(count($deleted['albums']) === $seedCount, 'Delete works');
 $restored = Action::change('restore', ['backupId' => $seed['revision'], 'revision' => $deleted['revision']]);
 check($restored['albums'] === $seed['albums'], 'Automatic backup restores exact collection');
 $order = array_reverse(array_column($restored['albums'], 'id'));
 $reordered = Action::change('reorder', ['ids' => $order, 'revision' => $restored['revision']]);
 check(array_column($reordered['albums'], 'id') === $order, 'Complete custom order saved');
-check(array_column($reordered['albums'], 'index') === range(0, 36), 'Indices updated consistently');
+check(array_column($reordered['albums'], 'index') === range(0, $seedCount - 1), 'Indices updated consistently');
 $byId = array_column($seed['albums'], null, 'id');
 foreach ($reordered['albums'] as $row) {
     $originalRow = $byId[$row['id']]; unset($row['index'], $originalRow['index']);
     check($row === $originalRow, 'Reordering preserves all album metadata');
 }
 rejects(function () use ($order, $restored) { Action::change('reorder', ['ids' => $order, 'revision' => $restored['revision']]); }, 409);
-foreach ([array_slice($order, 1), array_merge([$order[0]], array_slice($order, 0, 36)), array_merge(['unknown'], array_slice($order, 1)), array_merge([123], array_slice($order, 1))] as $invalidOrder) {
+foreach ([array_slice($order, 1), array_merge([$order[0]], array_slice($order, 0, $seedCount - 1)), array_merge(['unknown'], array_slice($order, 1)), array_merge([123], array_slice($order, 1))] as $invalidOrder) {
     rejects(function () use ($invalidOrder, $reordered) { Action::change('reorder', ['ids' => $invalidOrder, 'revision' => $reordered['revision']]); }, 422);
 }
 check(Store::read()['revision'] === $reordered['revision'], 'Invalid reorders do not change collection');
@@ -170,9 +172,9 @@ for ($i = 0; $i < 32; $i++) { Store::save(Store::read(), $seed['albums']); }
 check(count(Store::read()['backups']) === 30, 'History limited to 30 versions');
 check(!isset(Store::snapshot(Store::read())['backups']), 'Public snapshot excludes history');
 Plugin::deactivate();
-check(count(Store::read()['albums']) === 37, 'Deactivation preserves collection');
+check(count(Store::read()['albums']) === $seedCount, 'Deactivation preserves collection');
 Plugin::activate();
-check(count(Store::read()['albums']) === 37, 'Reactivation preserves collection');
+check(count(Store::read()['albums']) === $seedCount, 'Reactivation preserves collection');
 // Mark plugin active for actual HTTP dispatch in the optional browser/request harness.
 $plugins = ['activated' => ['SleeveRoom' => []]];
 $db->query($db->update('table.options')->rows(['value' => json_encode($plugins)])->where('name = ?', 'plugins'));
