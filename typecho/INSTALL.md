@@ -2,9 +2,11 @@
 
 Requires Typecho 1.3.x, PHP 7.4 or later, and MySQL 5.7+ or SQLite. For a new server, use a PHP version still supported by its vendor and compatible with your Typecho installation. PHP cURL is required for NetEase downloads; GD provides resizing and WebP compression. Python and Node.js are development tools, not production services.
 
-## Build
+## Download or build
 
-Run `python3 -B package_typecho.py` from the repository root. It creates:
+Download **`sleeve-room-typecho.zip`** from the [latest release](https://github.com/chuangxi/sleeve-room/releases/latest) for a first installation. Choose the versioned update ZIP only when updating an existing SleeveRoom installation.
+
+To build from source, run `python3 -B package_typecho.py` from the repository root. It creates:
 
 - `deployment/sleeve-room-typecho.zip`: complete first installation with demo artwork.
 - `deployment/SleeveRoom-1.1.2-update.zip`: code-only update for an existing SleeveRoom installation.

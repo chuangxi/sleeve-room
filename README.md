@@ -48,6 +48,8 @@ Open [http://127.0.0.1:8767/](http://127.0.0.1:8767/).
 
 ## Deploy a static gallery
 
+Download **`sleeve-room.zip`** from the [latest release](https://github.com/chuangxi/sleeve-room/releases/latest), or build it from source:
+
 ```sh
 python3 -B package_music.py
 ```
