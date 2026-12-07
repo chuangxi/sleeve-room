@@ -11,7 +11,7 @@ if (!defined('__TYPECHO_ROOT_DIR__')) { exit; }
  * Manage your album collection and upload artwork to your own server.
  * @package SleeveRoom
  * @author SleeveRoom contributors
- * @version 1.1.2
+ * @version 1.0.0
  * @link https://example.com/music.html
  */
 class Plugin implements PluginInterface

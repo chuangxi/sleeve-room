@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the Typecho plugin and its matching live music.html deployment."""
 import json
+import hashlib
 import re
 import shutil
 import zipfile
@@ -25,17 +26,31 @@ def build_typecho(root, workspace):
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir(parents=True)
-    shutil.copytree(public / 'music-assets', destination / 'music-assets')
+    shutil.copytree(public / 'music-assets' / 'static', destination / 'music-assets' / 'static')
+    # Uploads belong to the site owner. Bundle examples only inside the plugin,
+    # so extracting this same archive again cannot overwrite uploaded images.
+    uploads = destination / 'music-assets' / 'covers'
+    uploads.mkdir()
+    for name in ['collection.js', 'artist-portraits.js', 'artist-portraits.json']:
+        file = destination / 'music-assets' / 'static' / name
+        file.write_text(file.read_text().replace(
+            'music-assets/covers/', 'usr/plugins/SleeveRoom/seed/covers/'))
     page = (public / 'music.html').read_text()
     page = page.replace('window.SHELF_STATIC_ONLY = true;', 'window.SHELF_STATIC_ONLY = false; window.SHELF_API_URL = "index.php/action/sleeve-room?op=list";')
     assert 'window.SHELF_API_URL' in page
+    def version_public_asset(match):
+        relative = match.group(2)
+        digest = hashlib.sha256((destination / relative).read_bytes()).hexdigest()[:12]
+        return match.group(1) + relative + '?v=' + digest + '"'
+    page = re.sub(r'((?:href|src)=")(music-assets/static/[^"?]+)(?:\?[^"\s]*)?"', version_public_asset, page)
     (destination / 'music.html').write_text(page)
     plugin = destination / 'usr' / 'plugins' / 'SleeveRoom'
     shutil.copytree(root / 'typecho' / 'SleeveRoom', plugin)
     assets = plugin / 'assets'
     assets.mkdir()
-    for name in ['theme.css', 'background.png', 'artist-portraits.json', 'favicon.svg']:
+    for name in ['theme.css', 'background.png', 'favicon.svg']:
         shutil.copy2(root / 'static' / name, assets / name)
+    shutil.copy2(destination / 'music-assets' / 'static' / 'artist-portraits.json', assets / 'artist-portraits.json')
     shutil.copytree(root / 'static' / 'fonts', assets / 'fonts')
     for name in ['editor.js', 'editor.css']:
         shutil.move(plugin / name, assets / name)
@@ -44,7 +59,6 @@ def build_typecho(root, workspace):
     (plugin / 'vendor').rmdir()
     shutil.move(plugin / 'editor-base.css', assets / 'admin.css')
     editor = (plugin / 'editor.html').read_text()
-    import hashlib
     def version_editor_asset(match):
         name = match.group(2)
         digest = hashlib.sha256((assets / name).read_bytes()).hexdigest()[:12]
@@ -73,24 +87,13 @@ def build_typecho(root, workspace):
     (root / 'deployment').mkdir(exist_ok=True)
     archive = root / 'deployment' / 'sleeve-room-typecho.zip'
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as bundle:
+        bundle.write(uploads, 'music-assets/covers/')
         for file in sorted(destination.rglob('*')):
             if file.is_file():
                 bundle.write(file, file.relative_to(destination))
-    print(f'Typecho plugin and public page: {archive}')
-    # Existing installations need only updated code. Never overwrite uploaded artwork or seed data.
-    version=re.search(r'@version\s+([0-9.]+)',(plugin/'Plugin.php').read_text()).group(1)
-    update = root / 'deployment' / f'SleeveRoom-{version}-update.zip'
-    with zipfile.ZipFile(update, 'w', zipfile.ZIP_DEFLATED) as bundle:
-        for file in sorted(destination.rglob('*')):
-            if not file.is_file():continue
-            relative=file.relative_to(destination)
-            if relative.as_posix() in ['music.html','INSTALL.md','LICENSE','THIRD_PARTY_NOTICES.md'] or (
-                relative.parts[:2] == ('music-assets','static') and relative.name not in ['collection.js','artist-portraits.js','artist-portraits.json']
-            ) or (
-                relative.parts[:3] == ('usr','plugins','SleeveRoom') and 'seed' not in relative.parts
-            ):
-                bundle.write(file,relative)
-    print(f'Update without artwork or initial data: {update}')
+    for obsolete in (root / 'deployment').glob('SleeveRoom-*-update.zip'):
+        obsolete.unlink()
+    print(f'Typecho installation and update package: {archive}')
     return root / 'deployment', archive
 
 

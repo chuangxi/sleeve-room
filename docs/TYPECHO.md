@@ -19,8 +19,8 @@ If your website uses **Typecho**, this optional plugin lets you manage SleeveRoo
 
 ## Installation
 
-Download **`sleeve-room-typecho.zip`** from the [latest release](https://github.com/chuangxi/sleeve-room/releases/latest) for the public gallery and Typecho plugin together.
+Download **`sleeve-room-typecho.zip`** from the [latest release](https://github.com/chuangxi/sleeve-room/releases/latest) for the public gallery and Typecho plugin together. Use the same ZIP for first installation and updates; existing collection data and uploaded images are preserved.
 
 See [the installation guide](../typecho/INSTALL.md) for requirements, packaging, upload paths, Typecho activation, backups and troubleshooting.
 
-Build the first-installation archive with `python3 -B package_typecho.py`, extract `deployment/sleeve-room-typecho.zip` into the Typecho website root, enable **SleeveRoom**, and open **Manage → Sleeve Room**. The example collection has 24 albums and 18 artists.
+Build the installation/update archive with `python3 -B package_typecho.py`, extract `deployment/sleeve-room-typecho.zip` into the Typecho website root, enable **SleeveRoom**, and open **Manage → Sleeve Room**. The example collection has 24 albums and 18 artists.

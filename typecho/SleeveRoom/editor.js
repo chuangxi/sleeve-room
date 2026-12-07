@@ -112,7 +112,7 @@
     const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose an automatic backup';select.append(placeholder);
     for(const backup of backups){const option=document.createElement('option');option.value=backup.id;option.textContent=`${new Date(backup.time*1000).toLocaleString('en-GB')} · ${backup.count} albums`;select.append(option);}
   }
-  function portraitFor(artistUrl) { const id=(artistUrl||'').match(/[?&]id=(\d+)/);const source=id&&portraits[id[1]]?.avatar||'';return source.startsWith('covers/')?new URL('music-assets/'+source,config.publicUrl).href:source; }
+  function portraitFor(artistUrl) { const id=(artistUrl||'').match(/[?&]id=(\d+)/);const source=id&&portraits[id[1]]?.avatar||'';return source?new URL(source.startsWith('covers/')?'music-assets/'+source:source,config.publicUrl).href:''; }
   function preview() {
     for(const [input,image,placeholder] of [[fields.coverArt,$('#preview'),$('#cover-placeholder')],[fields.artistImage,$('#portrait-preview'),$('#portrait-placeholder')]]){
       const source=input.value.trim()||(input===fields.artistImage?portraitFor(fields.artistUrl.value):'');

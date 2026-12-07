@@ -4,16 +4,13 @@ Requires Typecho 1.3.x, PHP 7.4 or later, and MySQL 5.7+ or SQLite. For a new se
 
 ## Download or build
 
-Download **`sleeve-room-typecho.zip`** from the [latest release](https://github.com/chuangxi/sleeve-room/releases/latest) for a first installation. Choose the versioned update ZIP only when updating an existing SleeveRoom installation.
+Download **`sleeve-room-typecho.zip`** from the [latest release](https://github.com/chuangxi/sleeve-room/releases/latest) for both first installation and updates.
 
-To build from source, run `python3 -B package_typecho.py` from the repository root. It creates:
-
-- `deployment/sleeve-room-typecho.zip`: complete first installation with demo artwork.
-- `deployment/SleeveRoom-1.1.2-update.zip`: code-only update for an existing SleeveRoom installation.
+To build from source, run `python3 -B package_typecho.py` from the repository root. It creates `deployment/sleeve-room-typecho.zip`, the same package for first installation and updates. Existing collection data and uploaded images are preserved.
 
 ## Upload to your website
 
-Extract the complete installation ZIP into the same document root as Typecho's `index.php`, for example `/www/wwwroot/example.com/` in a BT/aaPanel setup:
+Extract `sleeve-room-typecho.zip` into the same document root as Typecho's `index.php`, for example `/www/wwwroot/example.com/` in a BT/aaPanel setup:
 
 ```
 example.com/
@@ -61,7 +58,7 @@ Drag the six-dot handle to reorder albums on desktop or touch screens. Dropping 
 
 ## Updates and removal
 
-Extract the versioned update ZIP into the website root and refresh the editor. Updates do not contain artwork, seed data, server credentials or a database. You do not need to re-import demo data. Disabling the plugin removes its routes and menu but preserves the collection table and uploads.
+Extract `sleeve-room-typecho.zip` into the website root, merging with the existing directories, then refresh the editor. Keep `music-assets/covers/` in place. The package includes its example artwork under the plugin’s `seed/` directory and does not overwrite uploaded images or the database. You do not need to re-import demo data. Disabling the plugin removes its routes and menu but preserves the collection table and uploads.
 
 The public HTML includes a bundled demo fallback when the live endpoint is unavailable. If you disable the plugin, replace that fallback with an up-to-date static export if you want to continue publishing your actual library.
 
