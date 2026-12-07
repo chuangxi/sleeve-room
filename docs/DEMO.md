@@ -61,7 +61,7 @@ Install FFmpeg, then run:
 ```sh
 ffmpeg -y -ss 0.6 -i docs/recordings/gallery-scroll.webm \
   -vf 'fps=8,scale=800:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle' \
-  -loop 0 docs/media/gallery-scroll.gif
+  -loop 0 docs/media/gallery-24-albums.gif
 
 ffmpeg -y -ss 0.6 -i docs/recordings/editor-reorder.webm \
   -vf 'fps=12,scale=1000:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle' \

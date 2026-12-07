@@ -33,9 +33,9 @@ await gallery.close();
 const phone=await browser.newContext({viewport:{width:393,height:852},deviceScaleFactor:1,isMobile:true,hasTouch:true});
 const mobile=await phone.newPage();attach(mobile);await mobile.goto(galleryURL);await images(mobile);await mobile.screenshot({path:path.join(raw,'gallery-mobile-check.png')});await phone.close();
 const scrollContext=await browser.newContext({viewport:{width:1280,height:800},recordVideo:{dir:raw,size:{width:1280,height:800}}});
-page=await scrollContext.newPage();attach(page);await page.goto(galleryURL);await images(page);await page.waitForTimeout(650);
-await page.evaluate(async()=>{const start=performance.now(),duration=7000,max=document.documentElement.scrollHeight-innerHeight;await new Promise(resolve=>{function frame(now){const progress=Math.min((now-start)/duration,1);window.scrollTo(0,max*progress);if(progress<1)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});});
-await page.waitForTimeout(800);const scrollVideo=page.video();await scrollContext.close();await scrollVideo.saveAs(path.join(raw,'gallery-scroll.webm'));
+page=await scrollContext.newPage();attach(page);await page.goto(galleryURL);await images(page);await page.waitForTimeout(1600);
+await page.evaluate(async()=>{const start=performance.now(),duration=5500,max=document.documentElement.scrollHeight-innerHeight;await new Promise(resolve=>{function frame(now){const progress=Math.min((now-start)/duration,1);window.scrollTo(0,max*progress);if(progress<1)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});});
+await page.waitForTimeout(1200);const scrollVideo=page.video();await scrollContext.close();await scrollVideo.saveAs(path.join(raw,'gallery-scroll.webm'));
 // Authenticate before starting the backend recording, so no login or password is captured.
 const auth=await browser.newContext();const login=await auth.newPage();const base=new URL(adminURL).origin;
 await login.goto(base+'/admin/login.php');await login.locator('#name').fill(process.env.DEMO_USER||'administrator');await login.locator('#password').fill(process.env.DEMO_PASSWORD||'qa-test-password');

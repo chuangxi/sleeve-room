@@ -2,7 +2,7 @@
 
 A framed home for your music collection. Rounded artwork, a large listening title, and a quiet neutral background. Four columns on desktop; three on mobile.
 
-![Scroll through the SleeveRoom gallery](docs/media/gallery-scroll.gif)
+![Scroll through the SleeveRoom gallery](docs/media/gallery-24-albums.gif)
 
 ## Features
 
@@ -185,5 +185,3 @@ See the [Typecho collection editor guide](docs/TYPECHO.md) for features, a drag-
 ## Credits and license
 
 Visual inspiration: [scrobble-shelf](https://github.com/david-cako/scrobble-shelf). Original code uses the [MIT license](LICENSE); fonts and bundled dependencies retain their own licenses, listed in [third-party notices](THIRD_PARTY_NOTICES.md). Example artwork belongs to its respective rights holders and is not covered by the code's MIT license.
-
-Development capture instructions: [docs/DEMO.md](docs/DEMO.md).
