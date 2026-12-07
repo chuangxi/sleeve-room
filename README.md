@@ -23,7 +23,7 @@ The included example has **24 real albums and 18 artists**.
 
 ![Artist gallery](docs/media/artists.png)
 
-Real iPhone screenshots
+Mobile view
 
 <table>
   <tr><th>Albums on iPhone</th><th>Artists on iPhone</th></tr>
