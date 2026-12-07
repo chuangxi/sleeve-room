@@ -1,0 +1,36 @@
+/* Shared frame, background, palette and typography for the shelf and editor. */
+@font-face {
+    font-family: "Lato";
+    src: url("fonts/Lato-Light.ttf") format("truetype");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Lato";
+    src: url("fonts/Lato-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+*{box-sizing:border-box}:root{--frame-gap:4vw;--frame-width:42px;--content-pad:55px}html{min-height:100%;background:#eee}body{font-family:Lato,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",Arial,sans-serif;color:#222;height:auto;min-height:100dvh;margin:0;padding:var(--frame-gap);border:0;overflow:visible;background:#eee url("background.png") repeat;background-size:640px 540px}
+.record-frame {
+    min-height: calc(100dvh - 2 * var(--frame-gap));
+    border: var(--frame-width) solid #111;
+    background: #fff;
+    box-shadow:
+        0 36px 72px -16px rgb(0 0 0 / 58%),
+        0 14px 28px -8px rgb(0 0 0 / 48%),
+        0 3px 8px rgb(0 0 0 / 32%),
+        inset 0 0 0 1px rgb(255 255 255 / 7%);
+}
+.frame-content{min-height:calc(100dvh - 2 * var(--frame-gap) - 2 * var(--frame-width));display:flow-root}
+@media(max-width:1100px){:root{--frame-width:22px;--content-pad:40px}}
+@media(max-width:830px){:root{--content-pad:28px}}
+@media(max-width:600px){
+    :root{--frame-gap:0px;--frame-width:0px;--content-pad:18px}
+    html,body{background:#fff}
+    .record-frame{box-shadow:none}
+}

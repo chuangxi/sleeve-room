@@ -1,0 +1,38 @@
+/* Additions to the shared album-shelf editor. */
+.admin-actions{flex-wrap:wrap;justify-content:flex-end;gap:12px 20px}
+.export-link{border:0;padding:0;background:none;font-size:12px;color:#888}
+.export-link:hover{background:none;color:#222}
+.server-tools{margin:0 var(--content-pad);padding:20px 0 0;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.server-tools p{margin:0;font-size:12px;color:#999;line-height:1.6;flex-basis:100%}
+.portrait-editor{margin-top:18px;display:flex;align-items:center;gap:16px}
+.portrait-editor>div:last-child{display:flex;flex-wrap:wrap;gap:8px}
+.portrait-editor .help{flex-basis:100%;margin:0}
+.portrait-preview{width:64px;height:64px;border-radius:8px;overflow:hidden;flex-shrink:0;background:#f5f5f5;display:grid;place-items:center;border:1px dashed #ddd}
+.portrait-preview img{width:100%;height:100%;object-fit:cover}
+.portrait-preview span{font-size:8px;letter-spacing:.4px;color:#999}
+.history-panel{margin:30px var(--content-pad) 0;padding:24px 0;border-top:1px solid #eee;color:#777;font-size:12px}
+.history-panel summary{font-size:13px}
+.history-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.history-controls select{max-width:100%;min-width:0;flex:1;padding:11px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#555}
+@media(max-width:600px){.admin-actions{gap:10px}.export-link{font-size:10px}.server-tools{padding-top:12px}.history-controls{align-items:stretch;flex-direction:column}}
+
+/* Separate edit and ordering controls: no nested buttons, including on touch screens. */
+.album-row{padding:10px 12px;gap:10px;border:1px solid #e8e8e8;transition:background .15s,border-color .15s}
+.album-edit{display:flex;align-items:center;gap:18px;min-width:0;flex:1;text-align:left;padding:4px 0;border:0;background:none;border-radius:0}
+.album-edit:hover{background:none}
+.drag-handle{display:grid;place-items:center;flex-shrink:0;width:34px;min-height:48px;padding:5px;border:0;background:none;color:#aaa;cursor:grab;touch-action:none;-webkit-touch-callout:none}
+.drag-handle:hover{color:#333;background:#eee}
+.drag-handle:active{cursor:grabbing}
+.album-moves{display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.move-album{padding:0;width:32px;height:30px;border:0;background:none;font-size:19px;line-height:1;color:#888}
+.move-album:hover{background:#eee;color:#222}
+.move-album:disabled{opacity:.2;cursor:default}
+.order-status{font-size:12px;color:#999;line-height:1.6;margin:-10px 0 18px;min-height:20px}
+.order-status.error{color:#a53c32}
+.album-drag-ghost{background:#e8e8e8;border:1px dashed #888}
+.album-drag-ghost>*{opacity:.15}
+.album-drag-chosen{border-color:#777}
+.album-drag-fallback{background:#fff;box-shadow:0 12px 32px #0003;opacity:.97;pointer-events:none}
+.is-reordering,.is-reordering *{cursor:grabbing!important;user-select:none!important}
+@media(max-width:600px){.album-row{padding:8px;gap:6px}.album-edit{gap:10px}.drag-handle{width:30px;min-height:66px}.move-album{width:34px;height:34px}.album-edit .row-name{font-size:13px}.album-edit .row-artist{font-size:11px}.order-status{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.album-row{transition:none}}

@@ -1,0 +1,17 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.tmp
+node_modules/
+deployment/
+public/
+.env
+.env.*
+!.env.example
+config.inc.php
+*.db
+*.sqlite*
+.auth-*
+.admin-auth.json
+.backups/
+docs/recordings/

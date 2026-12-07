@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A personal collection of albums and artists."><meta name="theme-color" content="#eeeeee">
+  <title>what I'm listening to — My Albums</title>
+  <link rel="stylesheet" href="static/scrobble-shelf.css"><link rel="stylesheet" href="static/theme.css"><link rel="stylesheet" href="static/collection.css">
+<link rel="icon" type="image/svg+xml" href="static/favicon.svg">
+</head>
+<body>
+  <div class="record-frame"><div class="frame-content">
+  <header>
+    <h1 id="title-header">what I'm listening to</h1>
+    <div class="collection-bar"><nav class="collection-nav" aria-label="Browse collection">
+      <a id="albums-tab" href="#albums" aria-current="page">MY ALBUMS <span id="album-count">37</span></a>
+      <a id="artists-tab" href="#artists">ARTISTS <span id="artist-count">21</span></a>
+    </nav></div>
+    <div id="artist-context" class="collection-context" hidden><div class="context-breadcrumb"><a href="#artists">Artists</a><span class="context-separator" aria-hidden="true">/</span><span id="selected-artist"></span><span id="filtered-count"></span></div><a class="clear-filter" href="#albums">All albums</a></div>
+  </header>
+  <main id="scrobble-shelf" aria-label="My album collection"></main>
+  <div id="empty" hidden><p>No albums here yet.</p><a href="#albums">All albums</a></div>
+  <footer class="collection-footer">
+    <span id="collection-status" role="status">37 albums · 21 artists</span>
+    <div class="footer-meta"><span>Inspired by <a href="https://github.com/david-cako/scrobble-shelf" target="_blank" rel="noopener noreferrer">scrobble-shelf</a></span></div>
+  </footer>
+  </div></div>
+  <script>window.SHELF_STATIC_ONLY = true;</script><script src="static/collection.js"></script><script src="static/artist-portraits.js"></script><script src="static/scrobble-shelf.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "sleeve-room",
+  "version": "1.1.2",
+  "private": true,
+  "description": "A framed music collection gallery with a Typecho editor",
+  "license": "MIT",
+  "scripts": {
+    "capture": "node scripts/capture-demo.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  }
+}

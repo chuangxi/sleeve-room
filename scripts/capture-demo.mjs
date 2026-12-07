@@ -1,0 +1,53 @@
+/** Capture only a disposable localhost demo, never a production library. */
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const media=path.join(root,'docs/media'),raw=path.join(root,'docs/recordings');
+await fs.mkdir(media,{recursive:true});await fs.mkdir(raw,{recursive:true});
+const galleryURL=process.env.DEMO_PUBLIC_URL||'http://127.0.0.1:8780/';
+const adminURL=process.env.DEMO_ADMIN_URL||'http://127.0.0.1:8781/admin/extending.php?panel=SleeveRoom%2Fpanel.php';
+for(const url of [galleryURL,adminURL])if(!['127.0.0.1','localhost'].includes(new URL(url).hostname))throw new Error('Capture a disposable localhost site only.');
+let executablePath=process.env.BROWSER_EXECUTABLE;
+if(!executablePath&&process.platform==='darwin'){const chrome='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';try{await fs.access(chrome);executablePath=chrome;}catch{}}
+const browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{} )});
+const errors=[];
+const attach=page=>page.on('pageerror',error=>errors.push(error.message));
+async function images(page){await page.locator('img').evaluateAll(imgs=>imgs.forEach(img=>img.loading='eager'));await page.evaluate(()=>Promise.all([...document.images].map(img=>img.decode().catch(()=>{}))));await page.evaluate(()=>document.fonts.ready);}
+const gallery=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+let page=await gallery.newPage();attach(page);await page.goto(galleryURL);await images(page);
+await page.screenshot({path:path.join(media,'gallery-desktop.png')});
+await page.getByRole('link',{name:'ARTISTS 21',exact:true}).click();await page.locator('#artists-tab[aria-current=page]').waitFor();await page.waitForFunction(()=>document.querySelectorAll('.artist-card').length===21);await images(page);await page.waitForTimeout(250);await page.screenshot({path:path.join(media,'artists.png')});
+if(await page.locator('.artist-card').count()!==21)throw new Error('Expected 21 artist cards.');
+if(await page.locator('.artist-card img').evaluateAll(imgs=>imgs.some(img=>!img.naturalWidth)))throw new Error('Artist portrait failed to load.');
+const names=await page.locator('.artist-card .shelf-artist').allTextContents();
+if(JSON.stringify(names)!==JSON.stringify([...names].sort(new Intl.Collator('en',{sensitivity:'base',numeric:true}).compare)))throw new Error('Artists are not alphabetized.');
+await page.locator('.artist-card .album-link').first().click();await page.locator('#artist-context:not([hidden])').waitFor();if(await page.locator('.shelf-item').count()<1)throw new Error('Artist filtering failed.');
+await page.goto(galleryURL);await page.setViewportSize({width:393,height:852});await images(page);await page.screenshot({path:path.join(media,'gallery-mobile.png')});
+if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw new Error('Mobile overflow.');
+await gallery.close();
+const phone=await browser.newContext({viewport:{width:393,height:852},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+const mobile=await phone.newPage();attach(mobile);await mobile.goto(galleryURL);await images(mobile);await mobile.screenshot({path:path.join(media,'gallery-mobile.png')});await phone.close();
+const scrollContext=await browser.newContext({viewport:{width:1280,height:800},recordVideo:{dir:raw,size:{width:1280,height:800}}});
+page=await scrollContext.newPage();attach(page);await page.goto(galleryURL);await images(page);await page.waitForTimeout(650);
+await page.evaluate(async()=>{const start=performance.now(),duration=7000,max=document.documentElement.scrollHeight-innerHeight;await new Promise(resolve=>{function frame(now){const progress=Math.min((now-start)/duration,1);window.scrollTo(0,max*progress);if(progress<1)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});});
+await page.waitForTimeout(800);const scrollVideo=page.video();await scrollContext.close();await scrollVideo.saveAs(path.join(raw,'gallery-scroll.webm'));
+// Authenticate before starting the backend recording, so no login or password is captured.
+const auth=await browser.newContext();const login=await auth.newPage();const base=new URL(adminURL).origin;
+await login.goto(base+'/admin/login.php');await login.locator('#name').fill(process.env.DEMO_USER||'administrator');await login.locator('#password').fill(process.env.DEMO_PASSWORD||'qa-test-password');
+await Promise.all([login.waitForURL(url=>!url.pathname.endsWith('/login.php')),login.locator('button[type=submit],input[type=submit]').first().click()]);
+const storageState=await auth.storageState();await auth.close();
+const editor=await browser.newContext({viewport:{width:1440,height:1000},storageState});page=await editor.newPage();attach(page);await page.goto(adminURL);await page.locator('.album-row').first().waitFor();await images(page);await page.screenshot({path:path.join(media,'editor.png')});await editor.close();
+const backend=await browser.newContext({viewport:{width:1280,height:850},storageState,recordVideo:{dir:raw,size:{width:1280,height:850}}});
+page=await backend.newPage();attach(page);await page.goto(adminURL);await page.locator('.album-row').first().waitFor();await images(page);await page.evaluate(()=>scrollTo(0,250));
+await page.evaluate(()=>{const dot=document.createElement('div');dot.id='demo-cursor';dot.style.cssText='position:fixed;left:-50px;top:-50px;width:18px;height:18px;border:2px solid #c8744b;background:#e5aa7944;border-radius:50%;pointer-events:none;z-index:10000;transform:translate(-50%,-50%)';document.body.append(dot);document.addEventListener('pointermove',e=>{dot.style.left=e.clientX+'px';dot.style.top=e.clientY+'px';});});
+await page.waitForTimeout(750);const initial=await page.locator('.album-row').first().getAttribute('data-id');
+let from=await page.locator('.drag-handle').nth(0).boundingBox(),to=await page.locator('.drag-handle').nth(3).boundingBox();
+await page.mouse.move(from.x+from.width/2,from.y+from.height/2);await page.mouse.down();await page.waitForTimeout(300);await page.mouse.move(to.x+to.width/2,to.y+to.height/2+15,{steps:34});await page.waitForTimeout(500);await page.mouse.up();
+await page.getByText('Order saved.',{exact:true}).waitFor();await page.waitForTimeout(1100);
+if(await page.locator('.album-row').first().getAttribute('data-id')===initial)throw new Error('Dragging did not reorder albums.');
+await page.locator('.move-album[data-direction="-1"]').nth(2).click();await page.getByText('Order saved.',{exact:true}).waitFor();await page.waitForTimeout(1100);
+const backendVideo=page.video();await backend.close();await backendVideo.saveAs(path.join(raw,'editor-reorder.webm'));
+await browser.close();if(errors.length)throw new Error(errors.join('\n'));
+console.log('Captured four screenshots, real gallery scrolling, and real backend drag-and-drop.');
