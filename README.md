@@ -2,7 +2,7 @@
 
 A framed home for your music collection. Rounded artwork, a large listening title, and a quiet neutral background. Four columns on desktop; three on mobile.
 
-![Scroll through the SleeveRoom gallery](docs/media/gallery-24-albums.gif)
+![Scroll through the SleeveRoom gallery](docs/media/gallery-24-albums-v1.0.1.gif)
 
 ## Features
 
@@ -73,6 +73,8 @@ For a standalone site with `index.html`, run `python3 -B export_public.py` and u
 1. Put artwork in `covers/`. JPG, PNG, WebP and GIF are supported.
 2. Edit `scrobble_shelf.json` in your preferred display order.
 3. Rebuild with `python3 -B package_music.py` and upload the new archive.
+
+Find and download album cover artwork at [CoverBox](https://coverbox.henry-hu.com/), then add the image to `covers/`.
 
 An album record:
 
